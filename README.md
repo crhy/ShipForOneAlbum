@@ -42,7 +42,7 @@ Only the public site is staged: HTML, CSS, JS, `_headers`, `_redirects`, `404.ht
 
 ## Domain ownership
 
-rhYmusic.com is connected in Cloudflare, and this repository publishes it through `.github/workflows/deploy-website.yml`: build, then check, then publish **only `build/website`** to Cloudflare Pages. The deploy is reproducible from the repository — no local machine, no one's desktop folder, no manual upload.
+rhYmusic.com is prepared for Cloudflare, and this repository will publish it through `.github/workflows/deploy-website.yml` once the Cloudflare project and credentials are connected: build, then check, then publish **only `build/website`** to Cloudflare Pages. The deploy is reproducible from the repository — no local machine, no one's desktop folder, no manual upload.
 
 - **Credentials are least-privilege and read from GitHub secrets** (`secrets.CF_ACCOUNT_ID`, `secrets.CLOUDFLARE_API_TOKEN`). When they are absent the deploy step is skipped rather than failed, so a fork or a fresh clone cannot publish and cannot break the check.
 - **HTTPS is enforced at the edge** by `website/_headers`: HSTS with `includeSubDomains; preload`, `upgrade-insecure-requests`, `nosniff`, a CSP that frames nothing and loads nothing third-party.
