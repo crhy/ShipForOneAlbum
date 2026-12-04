@@ -42,7 +42,7 @@ Only the public site is staged: HTML, CSS, JS, `_headers`, `_redirects`, `404.ht
 
 ## Domain ownership
 
-rhYmusic.com is prepared for Cloudflare, and this repository will publish it through `.github/workflows/deploy-website.yml` once the Cloudflare project and credentials are connected: build, then check, then publish **only `build/website`** to Cloudflare Pages. The deploy is reproducible from the repository — no local machine, no one's desktop folder, no manual upload.
+rhYmusic.com is prepared for Cloudflare, and this repository will publish it through `.github/workflows/deploy-website.yml` once the Cloudflare zone and credentials are connected: build, check, ensure the `rhymusic` Pages project exists, publish **only `build/website`**, then attach the apex and `www` domains. The deploy is reproducible from the repository — no local machine, no one's desktop folder, no manual upload.
 
 - **Credentials are least-privilege and read from GitHub secrets** (`secrets.CF_ACCOUNT_ID`, `secrets.CLOUDFLARE_API_TOKEN`). When they are absent the deploy step is skipped rather than failed, so a fork or a fresh clone cannot publish and cannot break the check.
 - **HTTPS is enforced at the edge** by `website/_headers`: HSTS with `includeSubDomains; preload`, `upgrade-insecure-requests`, `nosniff`, a CSP that frames nothing and loads nothing third-party.
@@ -50,7 +50,7 @@ rhYmusic.com is prepared for Cloudflare, and this repository will publish it thr
 
 ## Not done here
 
-- The Cloudflare link itself: the account, the Pages project, the DNS zone and the least-privilege token are not created or changed by this repository.
+- The Cloudflare account, DNS zone, registrar nameserver change and least-privilege token are not created or changed by this repository. Once those are supplied, the workflow provisions the Pages project and attaches the production domains.
 - The licence decision: this repository ships no `LICENSE` file and this page names none. The "Open Source, remix and plunder my pirate mateys!" line above is my own wording, quoted unchanged; choosing a licence belongs to the project owner.
 - The other 12 albums, and the two unresolved track licences above.
 - Any master mixdown of the `Sleep Tight` session: only stems are committed.
