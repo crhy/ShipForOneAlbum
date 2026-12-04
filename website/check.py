@@ -384,10 +384,11 @@ def check_workflow():
     if re.search(r"^\s*if\s*:.*\bsecrets\.", text, re.MULTILINE):
         fail("the deploy workflow must not reference secrets.* directly in an if "
              "condition; GitHub requires a job-level environment variable")
-    if not re.search(r"env\.CF_ACCOUNT_ID\s*!=\s*''", text):
-        fail("the deploy workflow must skip the Cloudflare step when "
-             "env.CF_ACCOUNT_ID is empty, so a clone without credentials "
-             "cannot deploy or fail")
+    for var in ("CF_ACCOUNT_ID", "CLOUDFLARE_API_TOKEN"):
+        if not re.search(r"env\.%s\s*!=\s*''" % var, text):
+            fail("the deploy workflow must skip the Cloudflare step when "
+                 "env.%s is empty, so a clone without credentials cannot "
+                 "deploy or fail" % var)
     for raw in text.splitlines():
         match = re.match(r"\s*(accountId|apiToken|account-id|api-token)\s*:\s*(.*)$", raw)
         if not match:
