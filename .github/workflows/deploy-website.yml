@@ -23,6 +23,10 @@ jobs:
   website:
     name: preview, check, deploy
     runs-on: ubuntu-latest
+    # GitHub does not allow secrets.* directly in an if expression. Expose only
+    # the account id at job scope so deploy/skip conditions can test env.*.
+    env:
+      CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
     steps:
       - name: Check out the repository
         uses: actions/checkout@v4
@@ -54,7 +58,7 @@ jobs:
           find build/website -type f -printf '  %P\n' | sort
 
       - name: Deploy build/website to Cloudflare Pages
-        if: github.event_name == 'push' && secrets.CF_ACCOUNT_ID != ''
+        if: github.event_name == 'push' && env.CF_ACCOUNT_ID != ''
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -62,7 +66,7 @@ jobs:
           command: pages deploy build/website --project-name=rhymusic --branch=main --commit-dirty=true
 
       - name: Report a skipped deploy
-        if: github.event_name == 'push' && secrets.CF_ACCOUNT_ID == ''
+        if: github.event_name == 'push' && env.CF_ACCOUNT_ID == ''
         run: |
           echo "CF_ACCOUNT_ID is not set for this repository or fork."
           echo "The bundle was staged and checked; nothing was published."

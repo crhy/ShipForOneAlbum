@@ -376,9 +376,17 @@ def check_workflow():
                 if match and match.group(1).strip() and "secrets." not in match.group(1):
                     fail("the deploy workflow embeds a value for %s instead of secrets: %s"
                          % (var, raw.strip()))
-    if not re.search(r"secrets\.CF_ACCOUNT_ID\s*!=\s*''", text):
+    if not re.search(
+        r"CF_ACCOUNT_ID\s*:\s*\$\{\{\s*secrets\.CF_ACCOUNT_ID\s*\}\}", text
+    ):
+        fail("the deploy workflow must map secrets.CF_ACCOUNT_ID to a job-level "
+             "CF_ACCOUNT_ID environment variable")
+    if re.search(r"^\s*if\s*:.*\bsecrets\.", text, re.MULTILINE):
+        fail("the deploy workflow must not reference secrets.* directly in an if "
+             "condition; GitHub requires a job-level environment variable")
+    if not re.search(r"env\.CF_ACCOUNT_ID\s*!=\s*''", text):
         fail("the deploy workflow must skip the Cloudflare step when "
-             "secrets.CF_ACCOUNT_ID is empty, so a clone without credentials "
+             "env.CF_ACCOUNT_ID is empty, so a clone without credentials "
              "cannot deploy or fail")
     for raw in text.splitlines():
         match = re.match(r"\s*(accountId|apiToken|account-id|api-token)\s*:\s*(.*)$", raw)
